@@ -812,6 +812,7 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
 @media(max-width:600px){.intro .b-gsplat{width:50px;top:112px;left:auto;right:2%}}
 @media(min-width:601px){.intro .b-gsplat{top:clamp(230px,30vh,280px);left:54%}}
 @media(max-width:600px){.steps::before{opacity:1}}
+#grid{-webkit-overflow-scrolling:touch}
 </style>
 </head>
 <body>
@@ -1179,6 +1180,38 @@ const burger = document.getElementById('burger'), topBar = document.getElementBy
 burger.addEventListener('click', e => { e.stopPropagation(); const o = topBar.classList.toggle('open'); burger.setAttribute('aria-expanded', o); burger.setAttribute('aria-label', o ? 'Close menu' : 'Open menu'); });
 document.querySelectorAll('#links a').forEach(a => a.addEventListener('click', () => { topBar.classList.remove('open'); burger.setAttribute('aria-expanded', false); }));
 document.addEventListener('click', e => { if (!topBar.contains(e.target)) { topBar.classList.remove('open'); burger.setAttribute('aria-expanded', false); } });
+
+// iPhone: make sideways swipes on Recent Parties always move the photos
+(() => {
+  let sx, sy, sl, mode, lx, lt, v;
+  const tiles = () => [...gridEl.querySelectorAll('.tile')];
+  const posOf = t => t.getBoundingClientRect().left - gridEl.getBoundingClientRect().left + gridEl.scrollLeft - (parseFloat(getComputedStyle(gridEl).scrollPaddingLeft) || 0);
+  gridEl.addEventListener('touchstart', e => { const t = e.touches[0]; sx = lx = t.clientX; sy = t.clientY; sl = gridEl.scrollLeft; mode = 0; v = 0; lt = e.timeStamp; }, { passive: true });
+  gridEl.addEventListener('touchmove', e => {
+    const t = e.touches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+    if (!mode) {
+      if (Math.abs(dx) < 5 && Math.abs(dy) < 5) return;
+      mode = Math.abs(dx) > Math.abs(dy) * .7 ? 1 : 2;
+      if (mode === 1) gridEl.style.scrollSnapType = 'none';
+    }
+    if (mode !== 1) return;
+    e.preventDefault();
+    v = (t.clientX - lx) / Math.max(1, e.timeStamp - lt); lx = t.clientX; lt = e.timeStamp;
+    gridEl.scrollLeft = sl - dx;
+  }, { passive: false });
+  gridEl.addEventListener('touchend', () => {
+    if (mode !== 1) return;
+    const ts = tiles(), ps = ts.map(posOf);
+    let i0 = 0; ps.forEach((p, i) => { if (Math.abs(p - sl) < Math.abs(ps[i0] - sl)) i0 = i; });
+    const moved = gridEl.scrollLeft - sl;
+    let i = i0 + ((moved > 40 || v < -.3) ? 1 : (moved < -40 || v > .3) ? -1 : 0);
+    i = Math.max(0, Math.min(ts.length - 1, i));
+    const max = gridEl.scrollWidth - gridEl.clientWidth;
+    gridEl.scrollTo({ left: Math.max(0, Math.min(max, ps[i])), behavior: 'smooth' });
+    setTimeout(() => gridEl.style.scrollSnapType = '', 450);
+    mode = 0;
+  });
+})();
 </script>
 </body>
 </html>

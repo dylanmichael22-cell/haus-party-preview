@@ -38,7 +38,7 @@ h2{font-size:clamp(2.45rem,6vw,4.7rem);letter-spacing:-.01em;margin-top:10px}
 .circ,.cover{position:relative}
 .circ>.panel,.cover>.panel:first-child{position:sticky;top:0}
 .circ>.intro{z-index:2}
-.diag{position:relative}.diag>.panel{position:sticky;top:0}.diag>.plan{z-index:2}.diag>.spacer{height:100svh}
+.diag{position:relative}.diag>.panel{position:sticky;top:0}.diag>.plan{z-index:2}.diag>.spacer{height:160svh}
 .circ>.spacer{height:110svh}
 .cover>.hold,.tail{height:30svh}
 .cover>.panel+.hold+.panel{z-index:2;position:sticky;top:0;border-radius:34px 34px 0 0;box-shadow:0 -16px 40px rgba(27,30,75,.25)}
@@ -1025,7 +1025,8 @@ function open() {
   heroIn.style.opacity = (1 - p * .7).toFixed(3);
   // Questions → contact: one diagonal sweep, left to right
   const start = diag.getBoundingClientRect().top + scrollY + Math.max(0, faqEl.offsetHeight - innerHeight);
-  const q = Math.min(1, Math.max(0, (scrollY - start) / (diagGap.offsetHeight * .85))), a = q * 118;
+  // the first 60% of a screen is a pause on Questions, then the sweep runs
+  const g = diagGap.offsetHeight, q = Math.min(1, Math.max(0, (scrollY - start - g * .375) / (g * .53))), a = q * 118;
   planEl.style.clipPath = q >= 1 ? 'none' : `polygon(0 0,${a.toFixed(2)}% 0,${(a - 18).toFixed(2)}% 100%,0 100%)`;
   planEl.style.visibility = q <= 0 ? 'hidden' : '';
 }
@@ -1035,7 +1036,7 @@ document.addEventListener('click', e => {
   e.preventDefault();
   const y = a.getAttribute('href') === '#about'
     ? circ.getBoundingClientRect().top + scrollY + gap.offsetHeight * .95
-    : diag.getBoundingClientRect().top + scrollY + Math.max(0, faqEl.offsetHeight - innerHeight) + diagGap.offsetHeight * .9;
+    : diag.getBoundingClientRect().top + scrollY + Math.max(0, faqEl.offsetHeight - innerHeight) + diagGap.offsetHeight * .94;
   scrollTo({ top: y, behavior: 'smooth' });
 });
 let ticking = false;
